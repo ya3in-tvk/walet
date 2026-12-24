@@ -1068,56 +1068,93 @@ body {
     background-size: cover;
   }
 }
-/* پس‌زمینه ثابت و تمام‌صفحه */
+/* ===== پس‌زمینه ثابت (حتی در موبایل) ===== */
 body {
-  background-image: url("1798113578984.jpg"); /* اسم عکس واقعی خودت */
-  background-size: cover;
-  background-position: center top; /* صورت رو می‌بره بالا */
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  background-color: var(--bg);
+  background: var(--bg) !important;
+  position: relative;
 }
 
-/* لایه محو ملایم برای خوانایی متن‌ها */
+/* لایه عکس ثابت پشت کل صفحه */
 body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("1798113578984.jpg"); /* اسم عکس خودت */
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* لایه ملایم برای خوانایی متن‌ها (خیلی کم‌رنگ) */
+body::after {
   content: "";
   position: fixed;
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(247, 245, 240, 0.1) 0%,
-    rgba(247, 245, 240, 0.35) 60%,
-    rgba(247, 245, 240, 0.7) 100%
+    rgba(247, 245, 240, 0.05) 0%,
+    rgba(247, 245, 240, 0.25) 60%,
+    rgba(247, 245, 240, 0.55) 100%
   );
   z-index: -1;
   pointer-events: none;
 }
 
-/* شفاف‌تر کردن باکس‌ها تا عکس دیده بشه */
+/* ===== شفاف‌سازی و جذاب‌تر کردن آیتم‌ها ===== */
 .sidebar {
-  background: rgba(255, 254, 250, 0.82) !important;
-  backdrop-filter: blur(8px);
+  background: rgba(255, 254, 250, 0.72) !important;
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
 }
+
 .stat-card,
 .jar-card,
 .empty-state {
-  background: rgba(255, 254, 250, 0.78) !important;
-  backdrop-filter: blur(8px);
+  background: rgba(255, 254, 250, 0.75) !important;
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 10px 30px rgba(48, 43, 69, 0.12) !important;
 }
+
 .main {
   background: transparent !important;
 }
 
-/* سایه ملایم روی متن‌های روی عکس */
+/* سایه ملایم برای خوانایی متن‌ها روی عکس */
 .topbar h1,
 .section-title h2 {
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.95);
 }
 
+/* ===== اصلاح موبایل ===== */
 @media (max-width: 650px) {
-  body {
-    background-attachment: scroll;
-    background-position: center top;
+  /* سایدبار موبایل: شیشه‌ای و زیبا، نه سفید کدر */
+  .sidebar {
+    background: rgba(255, 254, 250, 0.78) !important;
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  }
+
+  /* کارت‌های موبایل کمی شفاف‌تر و خوش‌رنگ‌تر */
+  .stat-card,
+  .jar-card,
+  .empty-state {
+    background: rgba(255, 254, 250, 0.80) !important;
+    backdrop-filter: blur(10px) saturate(1.25);
+    -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  }
+
+  /* باکس بنفش (Hero) در موبایل کمی عمیق‌تر و جذاب‌تر */
+  .hero-card {
+    background: linear-gradient(112deg, #5f4cb3 0%, #7a68d1 65%, #9380e0 100%);
+    box-shadow: 0 14px 30px rgba(92, 75, 169, 0.35);
+  }
+
+  /* عکس داخل باکس بنفش کم‌رنگ نشه */
+  .hero-art {
+    opacity: 0.30;
   }
 }
-
