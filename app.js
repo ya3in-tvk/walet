@@ -234,12 +234,8 @@ function jarCard(j, finished = false) {
 function switchView(name) {
   $$(".view").forEach((v) => v.classList.add("hidden"));
   $("#" + name + "View").classList.remove("hidden");
-  const titles = {
-    dashboard: "سلام، به کوزه حانیه خوش اومدی!",
-    active: "کوزه‌های فعال",
-    finished: "بازه‌های پایان‌یافته",
-  };
-  $("#pageTitle").textContent = titles[name] || "کوزه حانیه";
+  const titles={dashboard:"",active:"کوزه‌های فعال",finished:"بازه‌های پایان‌یافته"};
+  $("#pageTitle").textContent = titles[name] || "کوزه‌ی حانیه";
   $$(".nav-item").forEach((b) =>
     b.classList.toggle("active", b.dataset.view === name),
   );
