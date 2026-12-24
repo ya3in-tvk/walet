@@ -465,7 +465,6 @@ document.addEventListener("click", (e) => {
 });
 $("#newJarTop").addEventListener("click", openNewJar);
 $("#emptyCreate").addEventListener("click", openNewJar);
-$("#activeCreate").addEventListener("click", openNewJar);
 $("#activeEmptyCreate").addEventListener("click", openNewJar);
 $("#deleteJarBtn").addEventListener("click", () => {
   if (currentReportId) requestDelete(currentReportId);
