@@ -1158,3 +1158,17 @@ body::after {
     opacity: 0.3;
   }
 }
+#plannedExpenseBox select {
+  width: 100%;
+  border: 1px solid #e7e3dc;
+  border-radius: 9px;
+  background: #fff;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--ink);
+}
+#plannedExpenseBox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--purple);
+}
