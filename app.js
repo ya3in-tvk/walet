@@ -24,13 +24,27 @@ const timeTehran = () =>
 const nowTehranISO = () => `${todayTehran()}T${timeTehran()}`;
 const displayDate = (s) => {
   if (!s) return "—";
-  const [y, m, d] = s.split("-").map(Number);
-  return new Intl.DateTimeFormat("fa-IR-u-ca-gregory", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
+  try {
+    const [y, m, d] = s.split("-").map(Number);
+    const j = jalaali.toJalaali(y, m, d);
+    const monthNames = [
+      "فروردین",
+      "اردیبهشت",
+      "خرداد",
+      "تیر",
+      "مرداد",
+      "شهریور",
+      "مهر",
+      "آبان",
+      "آذر",
+      "دی",
+      "بهمن",
+      "اسفند",
+    ];
+    return `${faNum(j.jd)} ${monthNames[j.jm - 1]} ${faNum(j.jy)}`;
+  } catch {
+    return s;
+  }
 };
 const escapeHTML = (s) =>
   String(s ?? "").replace(
@@ -85,11 +99,11 @@ function tehranDateTimeToUTC(date, time) {
   return guess;
 }
 function jarStatus(jar) {
-  const now = Date.now(),
-    start = tehranDateTimeToUTC(jar.startDate, jar.startTime),
-    end = tehranDateTimeToUTC(jar.endDate, jar.endTime);
+  const start = tehranDateTimeToUTC(jar.startDate, "00:00");
+  const end = tehranDateTimeToUTC(jar.endDate, "23:59");
+  const now = Date.now();
   if (jar.finishedManually) return "finished";
-  if (now >= end) return "finished";
+  if (now > end) return "finished";
   if (now < start) return "upcoming";
   return "active";
 }
@@ -113,14 +127,6 @@ function balance(j) {
 }
 function plannedTotal(j) {
   return j.planned.reduce((s, p) => s + p.amount, 0);
-}
-function spentPlanned(j) {
-  return j.transactions
-    .filter((t) => t.kind === "expense" && t.plannedId)
-    .reduce((s, t) => s + t.amount, 0);
-}
-function categoryName(c) {
-  return c || "سایر";
 }
 
 function showToast(message) {
@@ -185,7 +191,7 @@ function render() {
   $("#periodSummary").textContent = active.length
     ? `${faNum(active.length)} کوزهٔ فعال`
     : "هنوز کوزه‌ای نساختی";
-  const d = todayTehran().split("-").reverse().join("/");
+  const d = displayDate(todayTehran());
   $("#todayLabel").textContent = `امروز به وقت تهران · ${d}`;
   $("#dashboardJars").innerHTML = active
     .slice(0, 4)
@@ -227,14 +233,18 @@ function jarCard(j, finished = false) {
   return `<article class="jar-card"><div class="jar-card-top"><div class="jar-title-wrap"><div class="mini-jar ${palette}">🏺</div><div><h3>${escapeHTML(j.name)}</h3><div class="jar-note">${escapeHTML(j.note || "کوزهٔ مالی تو")}</div></div></div><span class="status-pill ${finished ? "finished" : ""}">${statusText}</span></div>
   <div class="jar-money-row"><div><small>ماندهٔ واقعی</small><strong>${money(balance(j))}</strong></div><div class="budget-side"><small>کل منابع</small><strong>${money(available)}</strong></div></div>
   <div class="progress-track"><div class="progress-fill" style="width:${ratio}%"></div></div><div class="progress-meta"><span>${faNum(ratio)}٪ از منابع خرج شده</span><span>خرج: ${money(spent)}</span></div>
-  <p class="jar-dates">شروع: ${displayDate(j.startDate)}، ساعت ${escapeHTML(j.startTime)} · پایان: ${displayDate(j.endDate)}، ساعت ${escapeHTML(j.endTime)} (تهران)</p>
+  <p class="jar-dates">شروع: ${displayDate(j.startDate)} · پایان: ${displayDate(j.endDate)}</p>
   <div class="jar-actions">${!finished && status !== "upcoming" ? `<button class="small-action surprise" data-action="surprise" data-id="${j.id}">🏺 کوزه شکوندم</button><button class="small-action" data-action="income" data-id="${j.id}">＋ واریزی</button><button class="small-action" data-action="expense" data-id="${j.id}">− ثبت خرج</button>` : ""}<button class="small-action" data-action="plan" data-id="${j.id}">خرج‌های برنامه</button><button class="small-action" data-action="report" data-id="${j.id}">گزارش بازه</button><button class="small-action" data-action="delete" data-id="${j.id}">حذف کوزه</button></div></article>`;
 }
 
 function switchView(name) {
   $$(".view").forEach((v) => v.classList.add("hidden"));
   $("#" + name + "View").classList.remove("hidden");
-  const titles={dashboard:"",active:"کوزه‌های فعال",finished:"بازه‌های پایان‌یافته"};
+  const titles = {
+    dashboard: "",
+    active: "کوزه‌های فعال",
+    finished: "بازه‌های پایان‌یافته",
+  };
   $("#pageTitle").textContent = titles[name] || "کوزه‌ی حانیه";
   $$(".nav-item").forEach((b) =>
     b.classList.toggle("active", b.dataset.view === name),
@@ -253,16 +263,14 @@ function openNewJar() {
   form.reset();
   $("#plannedRows").innerHTML = "";
   const now = nowTehranISO(),
-    [date, time] = now.split("T");
+    [date] = now.split("T");
   const end = new Date(
     Date.UTC(...date.split("-").map((x, i) => (i === 1 ? +x - 1 : +x))),
   );
   end.setUTCDate(end.getUTCDate() + 14);
   const endDate = `${end.getUTCFullYear()}-${String(end.getUTCMonth() + 1).padStart(2, "0")}-${String(end.getUTCDate()).padStart(2, "0")}`;
   form.elements.startDate.value = date;
-  form.elements.startTime.value = time;
   form.elements.endDate.value = endDate;
-  form.elements.endTime.value = time;
   addPlannedRow();
   openDialog("jarDialog");
 }
@@ -277,15 +285,12 @@ $("#jarForm").addEventListener("submit", (e) => {
     note: String(fd.get("note") || "").trim(),
     initial: Number(fd.get("initial")),
     startDate: String(fd.get("startDate")),
-    startTime: String(fd.get("startTime")),
     endDate: String(fd.get("endDate")),
-    endTime: String(fd.get("endTime")),
     planned: $$(".planned-row", $("#plannedRows"))
       .map((r) => ({
         id: uid(),
         title: $("input:nth-child(1)", r).value.trim(),
         amount: Number($("input:nth-child(2)", r).value) || 0,
-        category: "سایر",
       }))
       .filter((p) => p.title && p.amount > 0),
     transactions: [],
@@ -295,15 +300,12 @@ $("#jarForm").addEventListener("submit", (e) => {
     showToast("نام و موجودی اولیه رو درست وارد کن.");
     return;
   }
-  if (
-    tehranDateTimeToUTC(jar.endDate, jar.endTime) <=
-    tehranDateTimeToUTC(jar.startDate, jar.startTime)
-  ) {
-    showToast("زمان پایان باید بعد از زمان شروع باشه.");
+  if (jar.endDate <= jar.startDate) {
+    showToast("تاریخ پایان باید بعد از تاریخ شروع باشه.");
     return;
   }
-  if (tehranDateTimeToUTC(jar.endDate, jar.endTime) <= Date.now()) {
-    showToast("زمان پایان باید در آینده باشه.");
+  if (tehranDateTimeToUTC(jar.endDate, "23:59") <= Date.now()) {
+    showToast("تاریخ پایان باید امروز یا در آینده باشه.");
     return;
   }
   state.jars.unshift(jar);
@@ -338,7 +340,6 @@ function openTransaction(jarId, kind) {
       : kind === "income"
         ? "مثلاً هدیه یا حقوق"
         : "مثلاً خرید روزانه";
-  if (kind === "surprise") f.elements.category.value = "سایر";
   openDialog("transactionDialog");
 }
 $("#transactionForm").addEventListener("submit", (e) => {
@@ -357,7 +358,6 @@ $("#transactionForm").addEventListener("submit", (e) => {
     kind,
     title: String(fd.get("title")).trim(),
     amount,
-    category: String(fd.get("category")),
     date: String(fd.get("date")),
     createdAt: new Date().toISOString(),
   };
@@ -407,18 +407,17 @@ function showReport(jarId) {
     ? txs
         .map(
           (t) =>
-            `<div class="report-line"><span>${escapeHTML(t.title)}<small class="muted"> · ${displayDate(t.date)} · ${escapeHTML(categoryName(t.category))}${t.kind === "surprise" ? " · کوزه شکوندم" : ""}</small></span><span class="${t.kind === "income" ? "" : "negative"}">${t.kind === "income" ? "+" : "−"}${money(t.amount)}</span></div>`,
+            `<div class="report-line"><span>${escapeHTML(t.title)}<small class="muted"> · ${displayDate(t.date)}${t.kind === "surprise" ? " · کوزه شکوندم" : ""}</small></span><span class="${t.kind === "income" ? "" : "negative"}">${t.kind === "income" ? "+" : "−"}${money(t.amount)}</span></div>`,
         )
         .join("")
     : '<div class="report-line"><span>هنوز تراکنشی ثبت نشده.</span><span>—</span></div>';
-  const totalResources = j.initial + income(j),
-    actual = expense(j),
+  const actual = expense(j),
     remain = balance(j),
     planned = plannedTotal(j),
     surprises = surpriseTotal(j);
   const variance = planned - actual;
   $("#reportContent").innerHTML =
-    `<div class="report-header"><div><p class="eyebrow">${jarStatus(j) === "finished" ? "گزارش بازهٔ پایان‌یافته" : "گزارش تا این لحظه"}</p><h2>${escapeHTML(j.name)}</h2><p class="muted">${displayDate(j.startDate)} تا ${displayDate(j.endDate)} · ساعت تهران</p></div><span class="status-pill ${jarStatus(j) === "finished" ? "finished" : ""}">${jarStatus(j) === "finished" ? "پایان‌یافته" : jarStatus(j) === "upcoming" ? "شروع نشده" : "فعال"}</span></div>
+    `<div class="report-header"><div><p class="eyebrow">${jarStatus(j) === "finished" ? "گزارش بازهٔ پایان‌یافته" : "گزارش تا این لحظه"}</p><h2>${escapeHTML(j.name)}</h2><p class="muted">${displayDate(j.startDate)} تا ${displayDate(j.endDate)}</p></div><span class="status-pill ${jarStatus(j) === "finished" ? "finished" : ""}">${jarStatus(j) === "finished" ? "پایان‌یافته" : jarStatus(j) === "upcoming" ? "شروع نشده" : "فعال"}</span></div>
   <div class="report-number">${money(remain)} <span class="muted">ماندهٔ واقعی</span></div>
   <div class="report-stats"><div class="report-stat"><small>موجودی اولیه</small><strong>${money(j.initial)}</strong></div><div class="report-stat"><small>واریزی‌های بعدی</small><strong>${money(income(j))}</strong></div><div class="report-stat"><small>کل هزینهٔ واقعی</small><strong>${money(actual)}</strong></div><div class="report-stat"><small>خرج‌های یهویی</small><strong>${money(surprises)}</strong></div><div class="report-stat"><small>خرج‌های پیش‌بینی‌شده</small><strong>${money(planned)}</strong></div><div class="report-stat"><small>اختلاف پیش‌بینی با خرج واقعی</small><strong>${money(variance)}</strong></div></div>
   <h3 class="report-subtitle">تراکنش‌ها</h3><div class="report-list">${rows}</div>`;
@@ -485,4 +484,170 @@ setInterval(() => {
   const after = state.jars.map((j) => `${j.id}:${jarStatus(j)}`).join("|");
   if (before !== after) saveState();
 }, 30000);
+
+/* ===== تقویم شمسی ===== */
+function initJalaliPicker() {
+  let picker = null;
+  let targetInput = null;
+  let viewYear = 0,
+    viewMonth = 0;
+
+  function closePicker() {
+    if (picker) {
+      picker.remove();
+      picker = null;
+    }
+    targetInput = null;
+  }
+  function buildPicker() {
+    picker = document.createElement("div");
+    picker.className = "jalali-picker";
+    document.body.appendChild(picker);
+    renderPicker();
+  }
+  function renderPicker() {
+    const monthNames = [
+      "فروردین",
+      "اردیبهشت",
+      "خرداد",
+      "تیر",
+      "مرداد",
+      "شهریور",
+      "مهر",
+      "آبان",
+      "آذر",
+      "دی",
+      "بهمن",
+      "اسفند",
+    ];
+    const firstDay = jalaali.jalaaliMonthLength(viewYear, viewMonth);
+    const g = jalaali.toGregorian(viewYear, viewMonth, 1);
+    const gDate = new Date(g.gy, g.gm - 1, g.gd);
+    const weekday = (gDate.getDay() + 1) % 7;
+    let cells = "";
+    for (let i = 0; i < weekday; i++)
+      cells += `<button class="jp-day empty"></button>`;
+    const today = jalaali.toJalaali(...todayTehran().split("-").map(Number));
+    let selected = null;
+    if (targetInput && targetInput.value) {
+      const [y, m, d] = targetInput.value.split("-").map(Number);
+      selected = jalaali.toJalaali(y, m, d);
+    }
+    for (let d = 1; d <= firstDay; d++) {
+      const isToday =
+        today.jy === viewYear && today.jm === viewMonth && today.jd === d;
+      const isSel =
+        selected &&
+        selected.jy === viewYear &&
+        selected.jm === viewMonth &&
+        selected.jd === d;
+      cells += `<button class="jp-day ${isToday ? "today" : ""} ${isSel ? "selected" : ""}" data-day="${d}">${faNum(d)}</button>`;
+    }
+    picker.innerHTML = `
+      <div class="jp-head">
+        <button class="jp-nav" data-nav="prev">‹</button>
+        <span class="jp-title">${monthNames[viewMonth - 1]} ${faNum(viewYear)}</span>
+        <button class="jp-nav" data-nav="next">›</button>
+      </div>
+      <div class="jp-weekdays">
+        <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+      </div>
+      <div class="jp-days">${cells}</div>
+      <div class="jp-foot">
+        <button class="jp-quick" data-quick="today">امروز</button>
+        <button class="jp-quick" data-quick="close">بستن</button>
+      </div>
+    `;
+  }
+  function positionPicker(input) {
+    const r = input.getBoundingClientRect();
+    const p = picker;
+    const pw = p.offsetWidth,
+      ph = p.offsetHeight;
+    let top = r.bottom + 6;
+    let left = r.left;
+    if (left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
+    if (left < 8) left = 8;
+    if (top + ph > window.innerHeight - 8) top = r.top - ph - 6;
+    p.style.top = top + "px";
+    p.style.left = left + "px";
+  }
+  document.addEventListener("focusin", (e) => {
+    const input = e.target.closest('input[type="date"]');
+    if (!input) return;
+    targetInput = input;
+    const val = input.value || todayTehran();
+    const [y, m, d] = val.split("-").map(Number);
+    const j = jalaali.toJalaali(y, m, d);
+    viewYear = j.jy;
+    viewMonth = j.jm;
+    if (!picker) {
+      buildPicker();
+    } else {
+      renderPicker();
+    }
+    positionPicker(input);
+  });
+  document.addEventListener("mousedown", (e) => {
+    if (!picker) return;
+    if (picker.contains(e.target)) return;
+    if (e.target.closest('input[type="date"]')) return;
+    closePicker();
+  });
+  document.addEventListener("click", (e) => {
+    if (!picker) return;
+    const nav = e.target.closest("[data-nav]");
+    if (nav) {
+      if (nav.dataset.nav === "prev") {
+        viewMonth--;
+        if (viewMonth < 1) {
+          viewMonth = 12;
+          viewYear--;
+        }
+      } else {
+        viewMonth++;
+        if (viewMonth > 12) {
+          viewMonth = 1;
+          viewYear++;
+        }
+      }
+      renderPicker();
+      positionPicker(targetInput);
+      return;
+    }
+    const quick = e.target.closest("[data-quick]");
+    if (quick) {
+      if (quick.dataset.quick === "close") {
+        closePicker();
+        return;
+      }
+      if (quick.dataset.quick === "today") {
+        const [y, m, d] = todayTehran().split("-").map(Number);
+        targetInput.value = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+        closePicker();
+        return;
+      }
+    }
+    const day = e.target.closest(".jp-day:not(.empty)");
+    if (day && targetInput) {
+      const d = Number(day.dataset.day);
+      const g = jalaali.toGregorian(viewYear, viewMonth, d);
+      targetInput.value = `${g.gy}-${String(g.gm).padStart(2, "0")}-${String(g.gd).padStart(2, "0")}`;
+      targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+      closePicker();
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (picker && targetInput) positionPicker(targetInput);
+  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (picker && targetInput) positionPicker(targetInput);
+    },
+    true,
+  );
+}
+initJalaliPicker();
 render();
