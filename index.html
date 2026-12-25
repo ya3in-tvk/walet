@@ -127,7 +127,6 @@
               <p class="eyebrow">در حال جریان</p>
               <h2>کوزه‌های فعال</h2>
             </div>
-            
           </div>
           <div id="activeJars" class="jar-grid"></div>
           <div id="emptyActive" class="empty-state">
@@ -203,23 +202,16 @@
         </div>
         <div class="form-grid">
           <label
-            >تاریخ شروع <input name="startDate" type="date" required
+            >تاریخ شروع
+            <input name="startDate" type="date" data-jalali required
           /></label>
           <label
-            >ساعت شروع تهران
-            <input name="startTime" type="time" required value="09:00"
-          /></label>
-          <label
-            >تاریخ پایان <input name="endDate" type="date" required
-          /></label>
-          <label
-            >ساعت پایان تهران
-            <input name="endTime" type="time" required value="18:00"
+            >تاریخ پایان <input name="endDate" type="date" data-jalali required
           /></label>
         </div>
         <div class="timezone-hint">
-          ◷ تاریخ‌ها میلادی هستند؛ زمان‌بندی بر اساس منطقهٔ زمانی تهران تنظیم
-          می‌شود.
+          ◷ تاریخ‌ها بر اساس تقویم شمسی انتخاب می‌شن و محاسبه بر اساس منطقهٔ
+          زمانی تهران انجام می‌شه.
         </div>
         <div class="planned-section">
           <div class="planned-heading">
@@ -276,31 +268,18 @@
             maxlength="70"
             placeholder="مثلاً خرید کتاب"
         /></label>
-        <div class="form-grid">
-          <label
-            >مبلغ (تومان)<input
-              name="amount"
-              type="number"
-              min="1"
-              step="1"
-              required
-              placeholder="مبلغ را وارد کن"
-          /></label>
-          <label
-            >دسته‌بندی<select name="category">
-              <option>خوراک</option>
-              <option>رفت‌وآمد</option>
-              <option>خرید</option>
-              <option>تفریح</option>
-              <option>قبض و خدمات</option>
-              <option>درآمد</option>
-              <option>هدیه</option>
-              <option>درمان</option>
-              <option>سایر</option>
-            </select></label
-          >
-        </div>
-        <label>تاریخ تراکنش <input name="date" type="date" required /></label>
+        <label
+          >مبلغ (تومان)<input
+            name="amount"
+            type="number"
+            min="1"
+            step="1"
+            required
+            placeholder="مبلغ را وارد کن"
+        /></label>
+        <label
+          >تاریخ تراکنش <input name="date" type="date" data-jalali required
+        /></label>
         <div class="modal-actions">
           <button
             type="button"
@@ -350,6 +329,7 @@
         </button>
       </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.5/dist/jalaali.min.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
