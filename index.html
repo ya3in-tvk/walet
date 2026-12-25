@@ -60,7 +60,8 @@
 
   <dialog id="jarDialog" class="modal">
     <form id="jarForm" method="dialog">
-      <div class="modal-head"><div><p class="eyebrow">شروع یک برنامهٔ تازه</p><h2>کوزهٔ جدید</h2></div><button type="button" class="icon-button" data-close="jarDialog" aria-label="بستن">×</button></div>
+      <div class="modal-head"><div><p class="eyebrow" id="jarDialogEyebrow">شروع یک برنامهٔ تازه</p><h2 id="jarDialogTitle">کوزهٔ جدید</h2></div><button type="button" class="icon-button" data-close="jarDialog" aria-label="بستن">×</button></div>
+      <input type="hidden" name="jarId">
       <label>اسم کوزه <input name="name" required maxlength="50" placeholder="مثلاً خرج‌های روزمره"></label>
       <div class="form-grid">
         <label>موجودی اولیه (تومان)<input name="initial" type="number" min="0" step="1" required placeholder="مثلاً ۸۰۰۰۰۰۰"></label>
@@ -72,14 +73,14 @@
       </div>
       <div class="timezone-hint">◷ تاریخ‌ها بر اساس تقویم شمسی انتخاب می‌شن و محاسبه بر اساس منطقهٔ زمانی تهران انجام می‌شه.</div>
       <div class="planned-section"><div class="planned-heading"><div><h3>خرج‌های پیش‌بینی‌شده</h3><p>فقط وقتی پرداخت کردی، خرج واقعی ثبت می‌شه.</p></div><button type="button" class="button button-soft button-small" id="addPlanned">＋ افزودن خرج</button></div><div id="plannedRows"></div></div>
-      <div class="modal-actions"><button type="button" class="button button-quiet" data-close="jarDialog">انصراف</button><button type="submit" class="button button-primary">ساخت کوزه</button></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" data-close="jarDialog">انصراف</button><button type="submit" class="button button-primary" id="jarSubmitBtn">ساخت کوزه</button></div>
     </form>
   </dialog>
 
   <dialog id="transactionDialog" class="modal modal-narrow">
     <form id="transactionForm" method="dialog">
       <div class="modal-head"><div><p class="eyebrow" id="transactionEyebrow">ثبت تراکنش</p><h2 id="transactionTitle">ثبت درآمد یا هزینه</h2></div><button type="button" class="icon-button" data-close="transactionDialog" aria-label="بستن">×</button></div>
-      <input type="hidden" name="jarId"><input type="hidden" name="kind">
+      <input type="hidden" name="jarId"><input type="hidden" name="kind"><input type="hidden" name="txId">
       <label>عنوان <input name="title" required maxlength="70" placeholder="مثلاً خرید کتاب"></label>
       <label>مبلغ (تومان)<input name="amount" type="number" min="1" step="1" required placeholder="مبلغ را وارد کن"></label>
       <label>تاریخ تراکنش <input name="date" type="date" data-jalali required></label>
@@ -91,7 +92,7 @@
           <option value="">کلی از مانده پیش‌بینی کم شود</option>
         </select>
       </div>
-      <div class="modal-actions"><button type="button" class="button button-quiet" data-close="transactionDialog">انصراف</button><button type="submit" class="button button-primary">ثبت تراکنش</button></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" data-close="transactionDialog">انصراف</button><button type="submit" class="button button-primary" id="transactionSubmitBtn">ثبت تراکنش</button></div>
     </form>
   </dialog>
 
