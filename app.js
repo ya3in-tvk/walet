@@ -51,7 +51,9 @@ function income(j){return j.transactions.filter(t=>t.kind==="income").reduce((s,
 function expense(j){return j.transactions.filter(t=>t.kind!=="income").reduce((s,t)=>s+t.amount,0)}
 function surpriseTotal(j){return j.transactions.filter(t=>t.kind==="surprise").reduce((s,t)=>s+t.amount,0)}
 function balance(j){return j.initial+income(j)-expense(j)}
-function plannedTotal(j){return j.planned.reduce((s,p)=>s+p.amount,0)}
+function plannedTotal(j){return (j.planned||[]).reduce((s,p)=>s+p.amount,0)}
+function plannedSpentTotal(j){return j.transactions.filter(t=>t.kind!=="income" && t.isPlanned).reduce((s,t)=>s+t.amount,0)}
+function plannedRemaining(j){return Math.max(0, plannedTotal(j) - plannedSpentTotal(j))}
 
 function showToast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3000)}
 function showCelebration(title, text){$("#celebrationTitle").textContent=title;$("#celebrationText").textContent=text;$("#celebration").classList.remove("hidden");makeConfetti()}
@@ -140,12 +142,30 @@ function openTransaction(jarId,kind){
   const config={income:["واریزی تازه","ثبت درآمد","یک پول تازه وارد کوزه می‌شه!"],expense:["ثبت هزینه","ثبت خرج","خرجی که از قبل در نظر گرفته بودی."],surprise:["🏺 کوزه شکوندم","خرج غیرمنتظره","یه خرج یهویی پیش اومده؟ ثبتش کن؛ اتفاقه دیگه!"]}[kind];
   $("#transactionEyebrow").textContent=config[0];$("#transactionTitle").textContent=config[1];
   f.elements.title.placeholder=kind==="surprise"?"مثلاً تعمیر ناگهانی گوشی":kind==="income"?"مثلاً هدیه یا حقوق":"مثلاً خرید روزانه";
+  const box = $("#plannedExpenseBox");
+  if(kind==="expense" && (jar.planned||[]).length>0){
+    box.classList.remove("hidden");
+    const sel = f.elements.plannedId;
+    sel.innerHTML = `<option value="">کلی از مانده پیش‌بینی کم شود</option>` + jar.planned.map(p=>`<option value="${p.id}">${escapeHTML(p.title)} (${money(p.amount)})</option>`).join("");
+    sel.classList.add("hidden");
+    f.elements.isPlanned.checked = false;
+  } else {
+    box.classList.add("hidden");
+  }
   openDialog("transactionDialog");
 }
+$("#transactionForm").addEventListener("change",e=>{
+  if(e.target.name === "isPlanned"){
+    const sel = e.currentTarget.elements.plannedId;
+    if(sel) sel.classList.toggle("hidden", !e.target.checked);
+  }
+});
 $("#transactionForm").addEventListener("submit",e=>{
   e.preventDefault();const f=e.currentTarget,fd=new FormData(f),jar=getJar(String(fd.get("jarId"))),kind=String(fd.get("kind")),amount=Number(fd.get("amount"));
   if(!jar||!Number.isFinite(amount)||amount<=0){showToast("مبلغ رو بررسی کن.");return}
-  const tx={id:uid(),kind,title:String(fd.get("title")).trim(),amount,date:String(fd.get("date")),createdAt:new Date().toISOString()};
+  const isPlanned = kind==="expense" && f.elements.isPlanned && f.elements.isPlanned.checked;
+  const plannedId = isPlanned && f.elements.plannedId ? String(f.elements.plannedId.value||"") : "";
+  const tx={id:uid(),kind,title:String(fd.get("title")).trim(),amount,date:String(fd.get("date")),isPlanned,plannedId: plannedId||null,createdAt:new Date().toISOString()};
   jar.transactions.push(tx);saveState();closeDialog("transactionDialog");render();
   if(kind==="surprise"){showCelebration("کوزه شکوندم! 🏺",`«${tx.title}» ثبت شد. ماندهٔ کوزه: ${money(balance(jar))}`)}
   else if(kind==="income"){
@@ -157,12 +177,12 @@ $("#transactionForm").addEventListener("submit",e=>{
 function showReport(jarId){
   const j=getJar(jarId);if(!j)return;currentReportId=jarId;
   const txs=[...j.transactions].sort((a,b)=>b.date.localeCompare(a.date));
-  const rows=txs.length?txs.map(t=>`<div class="report-line"><span>${escapeHTML(t.title)}<small class="muted"> · ${displayDate(t.date)}${t.kind==="surprise"?" · کوزه شکوندم":""}</small></span><span class="${t.kind==="income"?"":"negative"}">${t.kind==="income"?"+":"−"}${money(t.amount)}</span></div>`).join(""):'<div class="report-line"><span>هنوز تراکنشی ثبت نشده.</span><span>—</span></div>';
-  const actual=expense(j), remain=balance(j), planned=plannedTotal(j), surprises=surpriseTotal(j);
-  const variance=planned-actual;
+  const rows=txs.length?txs.map(t=>`<div class="report-line"><span>${escapeHTML(t.title)}<small class="muted"> · ${displayDate(t.date)}${t.kind==="surprise"?" · کوزه شکوندم":""}${t.isPlanned?" · پیش‌بینی‌شده":""}</small></span><span class="${t.kind==="income"?"":"negative"}">${t.kind==="income"?"+":"−"}${money(t.amount)}</span></div>`).join(""):'<div class="report-line"><span>هنوز تراکنشی ثبت نشده.</span><span>—</span></div>';
+  const actual=expense(j), remain=balance(j), surprises=surpriseTotal(j);
+  const plannedRem = plannedRemaining(j);
   $("#reportContent").innerHTML=`<div class="report-header"><div><p class="eyebrow">${jarStatus(j)==="finished"?"گزارش بازهٔ پایان‌یافته":"گزارش تا این لحظه"}</p><h2>${escapeHTML(j.name)}</h2><p class="muted">${displayDate(j.startDate)} تا ${displayDate(j.endDate)}</p></div><span class="status-pill ${jarStatus(j)==="finished"?"finished":""}">${jarStatus(j)==="finished"?"پایان‌یافته":jarStatus(j)==="upcoming"?"شروع نشده":"فعال"}</span></div>
   <div class="report-number">${money(remain)} <span class="muted">ماندهٔ واقعی</span></div>
-  <div class="report-stats"><div class="report-stat"><small>موجودی اولیه</small><strong>${money(j.initial)}</strong></div><div class="report-stat"><small>واریزی‌های بعدی</small><strong>${money(income(j))}</strong></div><div class="report-stat"><small>کل هزینهٔ واقعی</small><strong>${money(actual)}</strong></div><div class="report-stat"><small>خرج‌های یهویی</small><strong>${money(surprises)}</strong></div><div class="report-stat"><small>خرج‌های پیش‌بینی‌شده</small><strong>${money(planned)}</strong></div><div class="report-stat"><small>اختلاف پیش‌بینی با خرج واقعی</small><strong>${money(variance)}</strong></div></div>
+  <div class="report-stats"><div class="report-stat"><small>موجودی اولیه</small><strong>${money(j.initial)}</strong></div><div class="report-stat"><small>واریزی‌های بعدی</small><strong>${money(income(j))}</strong></div><div class="report-stat"><small>کل هزینهٔ واقعی</small><strong>${money(actual)}</strong></div><div class="report-stat"><small>خرج‌های یهویی</small><strong>${money(surprises)}</strong></div><div class="report-stat"><small>مانده خرج‌های پیش‌بینی‌شده</small><strong>${money(plannedRem)}</strong></div></div>
   <h3 class="report-subtitle">تراکنش‌ها</h3><div class="report-list">${rows}</div>`;
   $("#deleteJarBtn").classList.remove("hidden");openDialog("reportDialog");
 }
@@ -198,17 +218,8 @@ function initJalaliPicker(){
   let picker = null;
   let targetInput = null;
   let viewYear = 0, viewMonth = 0;
-
-  function closePicker(){
-    if(picker){ picker.remove(); picker = null; }
-    targetInput = null;
-  }
-  function buildPicker(){
-    picker = document.createElement("div");
-    picker.className = "jalali-picker";
-    document.body.appendChild(picker);
-    renderPicker();
-  }
+  function closePicker(){ if(picker){ picker.remove(); picker = null; } targetInput = null; }
+  function buildPicker(){ picker = document.createElement("div"); picker.className = "jalali-picker"; document.body.appendChild(picker); renderPicker(); }
   function renderPicker(){
     const monthNames = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
     const firstDay = jalaali.jalaaliMonthLength(viewYear, viewMonth);
@@ -234,15 +245,12 @@ function initJalaliPicker(){
         <span class="jp-title">${monthNames[viewMonth-1]} ${faNum(viewYear)}</span>
         <button class="jp-nav" data-nav="next">›</button>
       </div>
-      <div class="jp-weekdays">
-        <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
-      </div>
+      <div class="jp-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
       <div class="jp-days">${cells}</div>
       <div class="jp-foot">
         <button class="jp-quick" data-quick="today">امروز</button>
         <button class="jp-quick" data-quick="close">بستن</button>
-      </div>
-    `;
+      </div>`;
   }
   function positionPicker(input){
     const r = input.getBoundingClientRect();
@@ -264,8 +272,7 @@ function initJalaliPicker(){
     const [y,m,d] = val.split("-").map(Number);
     const j = jalaali.toJalaali(y, m, d);
     viewYear = j.jy; viewMonth = j.jm;
-    if(!picker){ buildPicker(); }
-    else { renderPicker(); }
+    if(!picker){ buildPicker(); } else { renderPicker(); }
     positionPicker(input);
   });
   document.addEventListener("mousedown", e => {
@@ -278,15 +285,9 @@ function initJalaliPicker(){
     if(!picker) return;
     const nav = e.target.closest("[data-nav]");
     if(nav){
-      if(nav.dataset.nav === "prev"){
-        viewMonth--;
-        if(viewMonth < 1){ viewMonth = 12; viewYear--; }
-      } else {
-        viewMonth++;
-        if(viewMonth > 12){ viewMonth = 1; viewYear++; }
-      }
-      renderPicker(); positionPicker(targetInput);
-      return;
+      if(nav.dataset.nav === "prev"){ viewMonth--; if(viewMonth < 1){ viewMonth = 12; viewYear--; } }
+      else { viewMonth++; if(viewMonth > 12){ viewMonth = 1; viewYear++; } }
+      renderPicker(); positionPicker(targetInput); return;
     }
     const quick = e.target.closest("[data-quick]");
     if(quick){
@@ -295,8 +296,7 @@ function initJalaliPicker(){
         const [y,m,d] = todayTehran().split("-").map(Number);
         targetInput.value = `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
         targetInput.dispatchEvent(new Event("change", {bubbles:true}));
-        closePicker();
-        return;
+        closePicker(); return;
       }
     }
     const day = e.target.closest(".jp-day:not(.empty)");
