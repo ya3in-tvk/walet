@@ -1049,7 +1049,6 @@ body {
   background-attachment: fixed;
   background-color: var(--bg);
 }
-
 .sidebar,
 .stat-card,
 .jar-card,
@@ -1057,132 +1056,376 @@ body {
   background: rgba(255, 254, 250, 0.85);
   backdrop-filter: blur(6px);
 }
-
 .main {
   background: transparent;
 }
-
 @media (max-width: 650px) {
   body {
     background-attachment: scroll;
     background-size: cover;
   }
 }
-/* ===== پس‌زمینه ثابت (حتی در موبایل) ===== */
+#plannedExpenseBox select {
+  width: 100%;
+  border: 1px solid #e7e3dc;
+  border-radius: 9px;
+  background: #fff;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--ink);
+}
+#plannedExpenseBox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--purple);
+}
+
+/* =========================================================
+   DARK THEME — کوزه‌ی حانیه
+   ========================================================= */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d17;
+  --paper: #171a29;
+  --ink: #edf0fb;
+  --muted: #a0a6bc;
+  --line: #2b3045;
+  --purple: #a394ff;
+  --purple-dark: #c0b6ff;
+  --mint: #16392f;
+  --green: #6ed6a3;
+  --peach: #3a2a27;
+  --lilac: #2c2847;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+}
+html {
+  color-scheme: dark;
+  background: var(--bg);
+  min-height: 100%;
+}
 body {
   background: var(--bg) !important;
+  color: var(--ink);
+  min-height: 100vh;
+  isolation: isolate;
   position: relative;
 }
-
-/* لایه عکس ثابت پشت کل صفحه */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("1798113578984.jpg"); /* اسم عکس خودت */
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
-  z-index: -2;
-  pointer-events: none;
+.app-shell,
+.main {
+  background: transparent !important;
+  color: var(--ink);
 }
-
-/* لایه ملایم برای خوانایی متن‌ها (خیلی کم‌رنگ) */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(247, 245, 240, 0.05) 0%,
-    rgba(247, 245, 240, 0.25) 60%,
-    rgba(247, 245, 240, 0.55) 100%
-  );
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* ===== شفاف‌سازی و جذاب‌تر کردن آیتم‌ها ===== */
 .sidebar {
-  background: rgba(255, 254, 250, 0.72) !important;
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  background: rgba(17, 20, 34, 0.62) !important;
+  border-color: rgba(151, 145, 202, 0.18);
+  color: var(--ink);
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
 }
-
+.brand,
+.brand:visited {
+  color: #f3f1ff;
+}
+.brand-icon {
+  background: linear-gradient(145deg, #a394ff, #7664d7);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(130, 111, 230, 0.28);
+}
+.brand small,
+.side-label,
+.eyebrow,
+.muted,
+.sidebar-bottom {
+  color: #a5abc1;
+}
+.nav-item {
+  color: #c0c5d8;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.055);
+  color: #fff;
+}
+.nav-item.active {
+  background: rgba(151, 133, 255, 0.17);
+  color: #c9c0ff;
+}
+.nav-count {
+  background: #282b40;
+  color: #e5e2ff;
+}
+.status-dot {
+  background: #6ed6a3;
+  box-shadow: 0 0 10px rgba(110, 214, 163, 0.35);
+}
+.topbar h1,
+.section-title h2 {
+  color: #f4f2ff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
 .stat-card,
 .jar-card,
 .empty-state {
-  background: rgba(255, 254, 250, 0.75) !important;
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.55) !important;
-  box-shadow: 0 10px 30px rgba(48, 43, 69, 0.12) !important;
+  background: rgba(20, 23, 39, 0.72) !important;
+  color: var(--ink);
+  border: 1px solid rgba(160, 164, 207, 0.18) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2) !important;
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+.stat-card > span,
+.stat-card small,
+.jar-note,
+.jar-money-row small,
+.progress-meta,
+.jar-dates,
+.empty-state p {
+  color: #a5abc1;
+}
+.stat-icon.mint {
+  background: rgba(71, 190, 137, 0.16);
+  color: #78e0ad;
+}
+.stat-icon.lilac {
+  background: rgba(151, 133, 255, 0.17);
+  color: #c0b6ff;
+}
+.stat-icon.peach {
+  background: rgba(255, 170, 117, 0.14);
+  color: #ffbf94;
+}
+.mini-jar {
+  background: rgba(71, 190, 137, 0.15);
+  color: #7de0ad;
+}
+.mini-jar.purple {
+  background: rgba(151, 133, 255, 0.17);
+  color: #c0b6ff;
+}
+.mini-jar.orange {
+  background: rgba(255, 176, 108, 0.15);
+  color: #ffc18d;
+}
+.status-pill {
+  background: rgba(71, 190, 137, 0.15);
+  color: #83e3b2;
+  border: 1px solid rgba(110, 214, 163, 0.12);
+}
+.status-pill.finished {
+  background: rgba(151, 133, 255, 0.15);
+  color: #c4baff;
+}
+.progress-track {
+  background: #2a2e42;
+}
+.progress-fill {
+  background: linear-gradient(90deg, #a394ff, #7664d7);
+}
+.text-button {
+  color: #b7acff;
+}
+.text-button:hover {
+  color: #ded8ff;
+}
+.small-action {
+  background: #202438;
+  border-color: #363b53;
+  color: #d0d4e5;
+}
+.small-action:hover {
+  border-color: #8e7fe8;
+  color: #d0c8ff;
+  background: #292642;
+}
+.small-action.surprise {
+  background: rgba(255, 176, 108, 0.12);
+  color: #ffc18d;
+  border-color: rgba(255, 176, 108, 0.2);
+}
+.empty-state {
+  border-style: dashed !important;
+}
+.button-primary {
+  background: linear-gradient(135deg, #9483f4, #7664d7);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(118, 100, 215, 0.25);
+}
+.button-primary:hover {
+  background: linear-gradient(135deg, #a697ff, #8674e5);
+}
+.button-light {
+  background: #272b40;
+  color: #d8d1ff;
+  border: 1px solid #393d56;
+}
+.button-soft {
+  background: rgba(151, 133, 255, 0.16);
+  color: #c8bfff;
+  border: 1px solid rgba(151, 133, 255, 0.12);
+}
+.button-quiet {
+  background: #25293b;
+  color: #c0c5d8;
+}
+.button-danger {
+  background: rgba(225, 91, 91, 0.14);
+  color: #ffaaa5;
+  border: 1px solid rgba(225, 91, 91, 0.14);
+}
+.modal {
+  background: #171a29;
+  color: #edf0fb;
+  border: 1px solid #343951;
+  box-shadow: 0 25px 100px rgba(0, 0, 0, 0.55);
+}
+.modal::backdrop {
+  background: rgba(3, 5, 13, 0.78);
+  backdrop-filter: blur(7px);
+}
+.modal-head h2,
+.report-header h2,
+.modal h3,
+.confirmDialog h2 {
+  color: #f2f0ff;
+}
+.modal label {
+  color: #d9dced;
+}
+.modal input,
+.modal select,
+#plannedExpenseBox select,
+#plannedExpenseBox input:not([type="checkbox"]) {
+  background: #101321;
+  border-color: #363b52;
+  color: #f0f1fb;
+}
+.modal input::placeholder {
+  color: #7f869f;
+}
+.modal input:focus,
+.modal select:focus,
+#plannedExpenseBox select:focus,
+#plannedExpenseBox input:focus {
+  border-color: #9483f4;
+  outline: 2px solid rgba(148, 131, 244, 0.18);
+}
+.icon-button {
+  background: #292d42;
+  color: #d0d3e4;
+}
+.icon-button:hover {
+  background: #37334f;
+  color: #fff;
+}
+.timezone-hint {
+  background: rgba(151, 133, 255, 0.13);
+  color: #c8bfff;
+  border: 1px solid rgba(151, 133, 255, 0.12);
+}
+.planned-section,
+.jar-actions {
+  border-color: #30354a;
+}
+.planned-heading h3 {
+  color: #e9e9f8;
+}
+.planned-heading p,
+.transaction-kind-note {
+  color: #a5abc1;
+}
+.remove-row {
+  background: rgba(225, 91, 91, 0.14);
+  color: #ffaaa5;
+}
+.report-number {
+  color: #79dfa9;
+}
+.report-stat {
+  background: #202438;
+  border: 1px solid #30354a;
+}
+.report-stat small {
+  color: #a5abc1;
+}
+.report-list {
+  border-color: #34394f;
+}
+.report-line {
+  border-color: #30354a;
+  color: #dce0ef;
+}
+.report-line .negative {
+  color: #ff9690;
+}
+.confirm-icon {
+  background: rgba(225, 91, 91, 0.15);
+  color: #ffaaa5;
+}
+.footer {
+  color: #a5abc1;
+  border-color: rgba(160, 164, 207, 0.18);
+}
+.toast {
+  background: #292d42;
+  color: #f4f3ff;
+  border: 1px solid #424762;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+}
+.celebration-card {
+  background: #191c2d;
+  color: #edf0fb;
+  border: 1px solid #3a3f59;
+  box-shadow: 0 25px 100px rgba(0, 0, 0, 0.5);
+}
+.celebration-card h2 {
+  color: #c5bbff;
+}
+.celebration-card p {
+  color: #b1b6ca;
+}
+::selection {
+  background: rgba(151, 133, 255, 0.35);
+  color: #fff;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #a394ff;
+  outline-offset: 2px;
 }
 
-.main {
-  background: transparent !important;
+/* ===== FINAL FIX: background + hide hero + sidebar note ===== */
+body {
+  background:
+    linear-gradient(rgba(8, 10, 20, 0.18), rgba(8, 10, 20, 0.22)),
+    url("./1798113578984.jpg") center top / cover no-repeat fixed !important;
+  background-color: #0b0d17 !important;
+}
+body::before,
+body::after {
+  content: none !important;
+}
+.hero-card,
+.hero-art,
+.jar-illustration,
+.coin,
+.spark {
+  display: none !important;
+}
+.sidebar-note {
+  display: none !important;
 }
 
-/* سایه ملایم برای خوانایی متن‌ها روی عکس */
-.topbar h1,
-.section-title h2 {
-  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.95);
-}
-
-/* ===== اصلاح موبایل ===== */
 @media (max-width: 650px) {
-  /* سایدبار موبایل: شیشه‌ای و زیبا، نه سفید کدر */
-  .sidebar {
-    background: rgba(255, 254, 250, 0.78) !important;
-    backdrop-filter: blur(12px) saturate(1.3);
-    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  body {
+    background-attachment: scroll !important;
+    background-position: center top;
   }
-
-  /* کارت‌های موبایل کمی شفاف‌تر و خوش‌رنگ‌تر */
+  .sidebar {
+    background: rgba(17, 20, 34, 0.82) !important;
+  }
   .stat-card,
   .jar-card,
   .empty-state {
-    background: rgba(255, 254, 250, 0.8) !important;
-    backdrop-filter: blur(10px) saturate(1.25);
-    -webkit-backdrop-filter: blur(10px) saturate(1.25);
+    background: rgba(20, 23, 39, 0.85) !important;
   }
-
-  /* باکس بنفش (Hero) در موبایل کمی عمیق‌تر و جذاب‌تر */
-  .hero-card {
-    background: linear-gradient(112deg, #5f4cb3 0%, #7a68d1 65%, #9380e0 100%);
-    box-shadow: 0 14px 30px rgba(92, 75, 169, 0.35);
-  }
-
-  /* عکس داخل باکس بنفش کم‌رنگ نشه */
-  .hero-art {
-    opacity: 0.3;
-  }
-}
-#plannedExpenseBox select {
-  width: 100%;
-  border: 1px solid #e7e3dc;
-  border-radius: 9px;
-  background: #fff;
-  padding: 10px;
-  font-size: 12px;
-  color: var(--ink);
-}
-#plannedExpenseBox input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--purple);
-}
-#plannedExpenseBox select {
-  width: 100%;
-  border: 1px solid #e7e3dc;
-  border-radius: 9px;
-  background: #fff;
-  padding: 10px;
-  font-size: 12px;
-  color: var(--ink);
-}
-#plannedExpenseBox input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--purple);
 }
