@@ -1107,8 +1107,8 @@ body {
   background: var(--bg) !important;
   color: var(--ink);
   min-height: 100vh;
-  isolation: isolate;
   position: relative;
+  isolation: isolate;
 }
 .app-shell,
 .main {
@@ -1393,14 +1393,22 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-/* ===== FINAL FIX: background + hide hero + sidebar note ===== */
-body {
-  background:
+/* ===== FINAL FIX: fixed background on mobile, no zoom ===== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
     linear-gradient(rgba(8, 10, 20, 0.18), rgba(8, 10, 20, 0.22)),
-    url("./1798113578984.jpg") center top / cover no-repeat fixed !important;
-  background-color: #0b0d17 !important;
+    url("./1798113578984.jpg");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+  transform: translateZ(0);
 }
-body::before,
 body::after {
   content: none !important;
 }
@@ -1417,7 +1425,12 @@ body::after {
 
 @media (max-width: 650px) {
   body {
-    background-attachment: scroll !important;
+    background: #0b0d17 !important;
+  }
+  body::before {
+    position: fixed;
+    inset: 0;
+    background-size: cover;
     background-position: center top;
   }
   .sidebar {
